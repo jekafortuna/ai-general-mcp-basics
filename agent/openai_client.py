@@ -12,7 +12,7 @@ class OpenAIClient:
     """Handles AI model interactions and integrates with MCP client"""
 
     def __init__(self, api_key: str, model: str, tools: list[dict[str, Any]], mcp_client: MCPClient):
-        self.model=model
+        self.model = model
         self.tools = tools
         self.mcp_client = mcp_client
         self.openai = AsyncOpenAI(api_key=api_key)
@@ -85,14 +85,14 @@ class OpenAIClient:
             tool_args = json.loads(tool_call["function"]["arguments"])
 
             try:
-                #TODO:
-                # 1. Call `await self.mcp_client.call_tool(tool_name, tool_args)` and assign to `tool_result`
-                # 2. Create Message with:
-                #   - role=Role.TOOL
-                #   - content=str(tool_result)
-                #   - tool_call_id=tool_call["id"]
-                # 3. Append created message to `messages`
-                raise NotImplementedError()
+                tool_result = await self.mcp_client.call_tool(tool_name, tool_args)
+                messages.append(
+                    Message(
+                        role=Role.TOOL,
+                        content=str(tool_result),
+                        tool_call_id=tool_call["id"]
+                    )
+                )
             except Exception as e:
                 error_msg = f"Error: {e}"
                 print(f"Error: {error_msg}")
